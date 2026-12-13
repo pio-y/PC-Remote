@@ -54,15 +54,23 @@ jobs:
       - name: Build APK (second pass)
         run: |
           set -o pipefail
-          buildozer android debug 2>&1 | tee build.log
+          buildozer -v android debug 2>&1 | tee build.log
 
       - name: Show errors
         if: failure()
         run: |
-          echo "===== ERROR LINES ====="
-          grep -n -iE "error|failed|exception|traceback|not found" build.log | grep -v "^.*DEBUG.*install -c" | tail -n 60
-          echo "===== LAST 60 LINES ====="
-          tail -n 60 build.log
+          grep -v -E "install -c|^\[DEBUG\]: +/" build.log > clean.log || true
+          N=$(grep -n "Command failed" clean.log | head -1 | cut -d: -f1)
+          echo "Failure at line $N of clean.log"
+          START=$((N-100)); [ $START -lt 1 ] && START=1
+          sed -n "${START},${N}p" clean.log
+
+      - name: Upload full log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

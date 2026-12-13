@@ -61,6 +61,9 @@ jobs:
         run: |
           grep -v -E "install -c|^\[DEBUG\]: +/" build.log > clean.log || true
           N=$(grep -n "Command failed" clean.log | head -1 | cut -d: -f1)
+          echo "===== COMPILER ERRORS ====="
+          grep -n -E "error:|fatal error|undefined reference|No such file" clean.log | head -30
+          echo "===== CONTEXT ====="
           echo "Failure at line $N of clean.log"
           START=$((N-100)); [ $START -lt 1 ] && START=1
           sed -n "${START},${N}p" clean.log

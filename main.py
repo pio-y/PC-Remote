@@ -2,9 +2,11 @@ from kivy.app import App
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
+from kivy.uix.switch import Switch
 import requests
 
-Target_IP = "192.168.31.177"
+Local_IP = "192.168.31.177"
+TS_IP = "100.102.9.55"
 SToken = "PC228PC"
 
 class RemoteControllApp(App):
@@ -12,8 +14,18 @@ class RemoteControllApp(App):
         self.title = "Управление ПК"
 
         layout = BoxLayout(orientation='vertical', padding=40, spacing=30)
-
+        
+        switch_layout = BoxLayout(orientation='horizontal', size_hint=(1, 0.15), spacing=10)        
         layout.add_widget(Label(text="Управление ПК", font_size='24sp', size_hint=(1, 0.2)))
+
+        self.status_label = Label(text = "Local", font_size = '16sp')
+
+        self.network_switch = Switch(active=False)
+        self.network_switch.bind(active=self.on_switch_toggle)
+
+        switch_layout.add_widget(self.status_label)
+        switch_layout.add_widget(self.network_switch)
+        layout.add_widget(switch_layout)
 
         btn_monitor = Button(
             text = "Выключить Мониторы",
@@ -36,9 +48,18 @@ class RemoteControllApp(App):
 
 
         return layout
+
+    def on_switch_toggle(self, instance, value):
+            if value:
+                self.use_remote = True
+                self.status_label.text = "Tailscale"
+            else:
+                self.use_remote = False
+                self.status_label.text = "Wi-Fi"
     
     def send_request(self, endpoint):
-        url = f"http://{Target_IP}:5000/{endpoint}?token={SToken}"
+        current_ip = TS_IP if self.use_remote else Local_IP
+        url = f"http://{current_ip}:5000/{endpoint}?token={TOKEN}"
         try:
             response = requests.get(url, timeout=3)
             return response.status_code == 200

@@ -66,14 +66,12 @@ jobs:
       - name: Show errors
         if: failure()
         run: |
+          ls -la build.log first.log || true
           grep -v -E "install -c|^\[DEBUG\]: +/" build.log > clean.log || true
-          N=$(grep -n "Command failed" clean.log | head -1 | cut -d: -f1)
-          echo "===== COMPILER ERRORS ====="
-          grep -n -E "error:|fatal error|undefined reference|No such file" clean.log | head -30
-          echo "===== CONTEXT ====="
-          echo "Failure at line $N of clean.log"
-          START=$((N-100)); [ $START -lt 1 ] && START=1
-          sed -n "${START},${N}p" clean.log
+          echo "===== ERROR LINES ====="
+          grep -n -i -E "error|fatal|failed|exception|traceback|not found|no such" clean.log | cut -c1-300 | tail -n 40 || true
+          echo "===== LAST 80 LINES ====="
+          tail -n 80 clean.log | cut -c1-300 || true
 
       - name: Upload full log
         if: failure()

@@ -40,7 +40,18 @@ jobs:
             .buildozer
           key: buildozer-${{ hashFiles('buildozer.spec') }}
 
-      - name: Build APK
+      - name: Build APK (first pass, downloads SDK, may fail)
+        continue-on-error: true
+        run: buildozer -v android debug
+
+      - name: Install stable build-tools
+        run: |
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses || true
+          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0"
+          ls $SDK/build-tools
+
+      - name: Build APK (second pass)
         run: buildozer -v android debug
 
       - name: Upload APK

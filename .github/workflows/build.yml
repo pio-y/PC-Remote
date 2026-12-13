@@ -42,7 +42,7 @@ jobs:
 
       - name: Build APK (first pass, downloads SDK, may fail)
         continue-on-error: true
-        run: buildozer -v android debug
+        run: buildozer android debug
 
       - name: Install stable build-tools
         run: |
@@ -52,7 +52,17 @@ jobs:
           ls $SDK/build-tools
 
       - name: Build APK (second pass)
-        run: buildozer -v android debug
+        run: |
+          set -o pipefail
+          buildozer android debug 2>&1 | tee build.log
+
+      - name: Show errors
+        if: failure()
+        run: |
+          echo "===== ERROR LINES ====="
+          grep -n -iE "error|failed|exception|traceback|not found" build.log | grep -v "^.*DEBUG.*install -c" | tail -n 60
+          echo "===== LAST 60 LINES ====="
+          tail -n 60 build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

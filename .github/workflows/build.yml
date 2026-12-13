@@ -42,14 +42,21 @@ jobs:
 
       - name: Build APK (first pass, downloads SDK, may fail)
         continue-on-error: true
-        run: buildozer android debug
+        run: buildozer -v android debug 2>&1 | tee first.log | tail -n 40
 
       - name: Install stable build-tools
         run: |
           SDK=$HOME/.buildozer/android/platform/android-sdk
-          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK --licenses || true
-          $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0"
-          ls $SDK/build-tools
+          echo "SDK dir contents:"; ls -la $SDK || true
+          SM=$(find $SDK -name sdkmanager -type f 2>/dev/null | head -1)
+          echo "sdkmanager: ${SM:-NOT FOUND}"
+          if [ -n "$SM" ]; then
+            yes | $SM --sdk_root=$SDK --licenses || true
+            $SM --sdk_root=$SDK "build-tools;34.0.0" || true
+          else
+            echo "First pass output (last 80 lines):"; tail -n 80 first.log
+          fi
+          ls $SDK/build-tools || true
 
       - name: Build APK (second pass)
         run: |

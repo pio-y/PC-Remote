@@ -14,6 +14,8 @@ class RemoteControllApp(App):
         self.title = "Управление ПК"
 
         layout = BoxLayout(orientation='vertical', padding=40, spacing=30)
+
+        self.use_remote = False
         
         switch_layout = BoxLayout(orientation='horizontal', size_hint=(1, 0.15), spacing=10)        
         layout.add_widget(Label(text="Управление ПК", font_size='24sp', size_hint=(1, 0.2)))
@@ -59,7 +61,7 @@ class RemoteControllApp(App):
     
     def send_request(self, endpoint):
         current_ip = TS_IP if self.use_remote else Local_IP
-        url = f"http://{current_ip}:5000/{endpoint}?token={TOKEN}"
+        url = f"http://{current_ip}:5000/{endpoint}?token={SToken}"
         try:
             response = requests.get(url, timeout=3)
             return response.status_code == 200
